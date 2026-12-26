@@ -1,0 +1,1508 @@
+{
+  "name": "us-treasury-auctions",
+  "title": "US Treasury Auction Results",
+  "description": "On 7 October 2026 the US sold 10-year notes at 5.3%, the highest auction yield since November 2000. Every Treasury auction since 1979: rate, amount, demand and who bought.",
+  "keywords": [
+    "US treasury auction results",
+    "treasury auction history",
+    "bid to cover ratio",
+    "10 year treasury auction",
+    "30 year bond auction",
+    "treasury bill auction results",
+    "primary dealers treasury auctions",
+    "indirect bidders",
+    "TIPS auction results"
+  ],
+  "licenses": [
+    {
+      "name": "US-PD",
+      "path": "https://fiscaldata.treasury.gov/api-documentation/#license-and-authorization",
+      "title": "US government work, public domain"
+    }
+  ],
+  "sources": [
+    {
+      "title": "US Department of the Treasury, Bureau of the Fiscal Service: Treasury Securities Auctions Data",
+      "path": "https://fiscaldata.treasury.gov/datasets/treasury-securities-auctions-data/"
+    }
+  ],
+  "upkeep": {
+    "mode": "living",
+    "refresh": "daily",
+    "maxLagDays": 14,
+    "workflow": ".github/workflows/update.yml",
+    "gate": {
+      "resources": {
+        "auctions": {
+          "key": [
+            "cusip",
+            "auction_date"
+          ],
+          "dateField": "auction_date",
+          "maxKeyLoss": 0,
+          "minRows": 11234
+        },
+        "ten-year-notes": {
+          "key": [
+            "cusip",
+            "auction_date"
+          ],
+          "dateField": "auction_date",
+          "maxKeyLoss": 0,
+          "minRows": 363
+        },
+        "twelve-months": {
+          "key": [
+            "month",
+            "type"
+          ],
+          "dateField": "month",
+          "maxKeyLoss": 0,
+          "minRows": 2148
+        }
+      }
+    }
+  },
+  "status": "monitored",
+  "resources": [
+    {
+      "name": "auctions",
+      "path": "data/auctions.csv",
+      "title": "Every auction result",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "cusip",
+          "auction_date"
+        ],
+        "fields": [
+          {
+            "name": "auction_date",
+            "type": "date",
+            "description": "Day of the auction (when competitive bidding closed)."
+          },
+          {
+            "name": "cusip",
+            "type": "string",
+            "description": "Security identifier (CUSIP). The same one comes up again when a security is reopened."
+          },
+          {
+            "name": "type",
+            "type": "string",
+            "description": "Bill, Cash management bill, Note, Bond, TIPS (inflation-linked note or bond) or Floating rate note."
+          },
+          {
+            "name": "term",
+            "type": "string",
+            "description": "Time to maturity at this auction, for example 9-Year 10-Month."
+          },
+          {
+            "name": "original_term",
+            "type": "string",
+            "description": "Time to maturity when the security was first sold, for example 10-Year. Blank for 23 early bills."
+          },
+          {
+            "name": "reopening",
+            "type": "string",
+            "description": "yes if this auction sold more of a security that already existed."
+          },
+          {
+            "name": "issue_date",
+            "type": "date",
+            "description": "Day the securities were delivered and paid for."
+          },
+          {
+            "name": "maturity_date",
+            "type": "date",
+            "description": "Day the debt is repaid."
+          },
+          {
+            "name": "auction_format",
+            "type": "string",
+            "description": "Single-price: every winner gets the same rate. Multi-price and Price-based: older formats, where winners paid what they bid."
+          },
+          {
+            "name": "test_auction",
+            "type": "string",
+            "description": "yes for the $25 million auctions that match the Treasury's small tests of its back-up system. Our flag, set by size."
+          },
+          {
+            "name": "offered_usd",
+            "type": "integer",
+            "description": "Amount offered, US dollars."
+          },
+          {
+            "name": "bid_usd",
+            "type": "integer",
+            "description": "Total bids, including the Federal Reserve's, US dollars."
+          },
+          {
+            "name": "sold_usd",
+            "type": "integer",
+            "description": "Total sold, including to the Federal Reserve, US dollars."
+          },
+          {
+            "name": "sold_to_fed_usd",
+            "type": "integer",
+            "description": "Sold to the Federal Reserve's own account (SOMA), on top of the amount offered, US dollars. From 7 April 2008."
+          },
+          {
+            "name": "sold_excluding_fed_usd",
+            "type": "integer",
+            "description": "Total sold less the Federal Reserve's part, US dollars. The buyers' shares are shares of this. From 7 April 2008."
+          },
+          {
+            "name": "bid_to_cover",
+            "type": "number",
+            "description": "Bids divided by the amount sold, both without the Federal Reserve. Nearly complete from 2000, a handful before."
+          },
+          {
+            "name": "yield_pct",
+            "type": "number",
+            "description": "Notes, bonds and TIPS: highest yield accepted, per cent a year. For TIPS this is on top of inflation."
+          },
+          {
+            "name": "discount_rate_pct",
+            "type": "number",
+            "description": "Bills: highest discount rate accepted, per cent."
+          },
+          {
+            "name": "investment_rate_pct",
+            "type": "number",
+            "description": "Bills: the same rate restated as a yield, to compare with notes and bonds, per cent."
+          },
+          {
+            "name": "discount_margin_pct",
+            "type": "number",
+            "description": "Floating rate notes: highest margin accepted over the bill rate, percentage points."
+          },
+          {
+            "name": "coupon_pct",
+            "type": "number",
+            "description": "Interest rate the security pays, per cent a year. Not for bills or floating rate notes."
+          },
+          {
+            "name": "price",
+            "type": "number",
+            "description": "Price for $100 of face value at the highest rate accepted."
+          },
+          {
+            "name": "primary_dealers_usd",
+            "type": "integer",
+            "description": "Sold to primary dealers for their own account, US dollars. From 7 April 2008."
+          },
+          {
+            "name": "direct_bidders_usd",
+            "type": "integer",
+            "description": "Sold to others bidding straight to the Treasury for themselves, US dollars. From 7 April 2008."
+          },
+          {
+            "name": "indirect_bidders_usd",
+            "type": "integer",
+            "description": "Sold to bidders who went through a dealer or the New York Fed, including foreign central banks, US dollars. From 7 April 2008."
+          },
+          {
+            "name": "noncompetitive_usd",
+            "type": "integer",
+            "description": "Sold to those who take whatever rate the auction sets, mostly small investors and some foreign central banks, US dollars. From 7 April 2008."
+          },
+          {
+            "name": "primary_dealers_pct",
+            "type": "number",
+            "description": "Primary dealers' share of the amount sold excluding the Federal Reserve, per cent."
+          },
+          {
+            "name": "direct_bidders_pct",
+            "type": "number",
+            "description": "Direct bidders' share of the same amount, per cent."
+          },
+          {
+            "name": "indirect_bidders_pct",
+            "type": "number",
+            "description": "Indirect bidders' share of the same amount, per cent."
+          },
+          {
+            "name": "noncompetitive_pct",
+            "type": "number",
+            "description": "Noncompetitive share of the same amount, per cent."
+          }
+        ]
+      }
+    },
+    {
+      "name": "ten-year-notes",
+      "path": "data/ten-year-notes.csv",
+      "title": "10-year notes: yield, demand and buyers at each auction",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "cusip",
+          "auction_date"
+        ],
+        "fields": [
+          {
+            "name": "auction_date",
+            "type": "date",
+            "description": "Day of the auction (when competitive bidding closed)."
+          },
+          {
+            "name": "cusip",
+            "type": "string",
+            "description": "Security identifier (CUSIP). The same one comes up again when a security is reopened."
+          },
+          {
+            "name": "term",
+            "type": "string",
+            "description": "Time to maturity at this auction, for example 9-Year 10-Month."
+          },
+          {
+            "name": "reopening",
+            "type": "string",
+            "description": "yes if this auction sold more of a security that already existed."
+          },
+          {
+            "name": "yield_pct",
+            "type": "number",
+            "description": "Notes, bonds and TIPS: highest yield accepted, per cent a year. For TIPS this is on top of inflation."
+          },
+          {
+            "name": "bid_to_cover",
+            "type": "number",
+            "description": "Bids divided by the amount sold, both without the Federal Reserve. Nearly complete from 2000, a handful before."
+          },
+          {
+            "name": "offered_usd",
+            "type": "integer",
+            "description": "Amount offered, US dollars."
+          },
+          {
+            "name": "sold_excluding_fed_usd",
+            "type": "integer",
+            "description": "Total sold less the Federal Reserve's part, US dollars. The buyers' shares are shares of this. From 7 April 2008."
+          },
+          {
+            "name": "primary_dealers_pct",
+            "type": "number",
+            "description": "Primary dealers' share of the amount sold excluding the Federal Reserve, per cent."
+          },
+          {
+            "name": "direct_bidders_pct",
+            "type": "number",
+            "description": "Direct bidders' share of the same amount, per cent."
+          },
+          {
+            "name": "indirect_bidders_pct",
+            "type": "number",
+            "description": "Indirect bidders' share of the same amount, per cent."
+          }
+        ]
+      }
+    },
+    {
+      "name": "twelve-months",
+      "path": "data/twelve-months.csv",
+      "title": "Amounts sold and who bought, over 12 months, by type",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "month",
+          "type"
+        ],
+        "fields": [
+          {
+            "name": "month",
+            "type": "yearmonth",
+            "description": "Last month of the 12."
+          },
+          {
+            "name": "type",
+            "type": "string",
+            "description": "Bills (with cash management bills), Notes and bonds, TIPS, Floating rate notes, or All."
+          },
+          {
+            "name": "auctions",
+            "type": "integer",
+            "description": "Number of auctions in the 12 months."
+          },
+          {
+            "name": "offered_usd_bn",
+            "type": "number",
+            "description": "Amount offered in the 12 months, billion US dollars."
+          },
+          {
+            "name": "sold_usd_bn",
+            "type": "number",
+            "description": "Amount sold in the 12 months, including to the Federal Reserve, billion US dollars."
+          },
+          {
+            "name": "sold_excluding_fed_usd_bn",
+            "type": "number",
+            "description": "Amount sold in the 12 months, excluding the Federal Reserve, billion US dollars. From the 12 months to May 2010."
+          },
+          {
+            "name": "primary_dealers_pct",
+            "type": "number",
+            "description": "Primary dealers' share of the amount sold excluding the Federal Reserve, per cent. From the 12 months to May 2010."
+          },
+          {
+            "name": "direct_bidders_pct",
+            "type": "number",
+            "description": "Direct bidders' share of the same amount, per cent."
+          },
+          {
+            "name": "indirect_bidders_pct",
+            "type": "number",
+            "description": "Indirect bidders' share of the same amount, per cent."
+          }
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "ten-year",
+      "title": "On 7 October 2026 the US sold 10-year notes at 5.3%, the highest auction yield since November 2000",
+      "description": "Highest yield accepted at each auction of 10-year notes, new issues and reopenings. It peaked at 15% in August 1981 and hit its low, 0.65%, in July 2020. The dashed line marks the 5.3% of 7 October 2026. The next two auctions came in lower: 5.0% on 10 November and just under 5.0% on 8 December.",
+      "resources": [
+        "ten-year-notes"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 330,
+        "transform": [
+          {
+            "calculate": "isDate(datum.auction_date) ? datum.auction_date : toDate(datum.auction_date + 'T00:00:00Z')",
+            "as": "d"
+          },
+          {
+            "calculate": "utcFormat(datum.d, '%Y-%m-%d')",
+            "as": "day"
+          },
+          {
+            "joinaggregate": [
+              {
+                "op": "max",
+                "field": "day",
+                "as": "last"
+              }
+            ]
+          },
+          {
+            "calculate": "toNumber(datum.yield_pct)",
+            "as": "v"
+          }
+        ],
+        "layer": [
+          {
+            "mark": {
+              "type": "rule",
+              "color": "#8b929d",
+              "strokeWidth": 1,
+              "strokeDash": [
+                3,
+                3
+              ]
+            },
+            "encoding": {
+              "y": {
+                "datum": 5.3,
+                "type": "quantitative",
+                "scale": {
+                  "domain": [
+                    0,
+                    16
+                  ],
+                  "nice": false
+                }
+              }
+            }
+          },
+          {
+            "mark": {
+              "type": "line",
+              "strokeWidth": 1.8,
+              "color": "#111827"
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Yield, % a year",
+                  "tickCount": 5,
+                  "format": ".0f"
+                },
+                "scale": {
+                  "domain": [
+                    0,
+                    16
+                  ],
+                  "nice": false
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "d",
+                  "type": "temporal",
+                  "title": "Auction",
+                  "format": "%-d %b %Y"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "Yield, %",
+                  "format": ".3f"
+                },
+                {
+                  "field": "bid_to_cover",
+                  "type": "nominal",
+                  "title": "Bids for each $1 sold"
+                },
+                {
+                  "field": "primary_dealers_pct",
+                  "type": "nominal",
+                  "title": "Primary dealers' share, %"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == '1981-08-05'"
+              },
+              {
+                "calculate": "'August 1981: 15.0%'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#111827",
+              "align": "left",
+              "dx": 24,
+              "dy": 0
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Yield, % a year",
+                  "tickCount": 5,
+                  "format": ".0f"
+                },
+                "scale": {
+                  "domain": [
+                    0,
+                    16
+                  ],
+                  "nice": false
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == '2020-07-08'"
+              },
+              {
+                "calculate": "'July 2020: 0.65%'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#6b7280",
+              "align": "right",
+              "dx": -12,
+              "dy": -2
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Yield, % a year",
+                  "tickCount": 5,
+                  "format": ".0f"
+                },
+                "scale": {
+                  "domain": [
+                    0,
+                    16
+                  ],
+                  "nice": false
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == '2026-10-07'"
+              },
+              {
+                "calculate": "'October 2026: 5.3%'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#111827",
+              "align": "right",
+              "dx": 4,
+              "dy": -14
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Yield, % a year",
+                  "tickCount": 5,
+                  "format": ".0f"
+                },
+                "scale": {
+                  "domain": [
+                    0,
+                    16
+                  ],
+                  "nice": false
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "buyers",
+      "title": "Big dealers took half of US Treasury notes and bonds in 2012 but only 11% in the 12 months to November 2026",
+      "description": "Who bought ordinary notes and bonds, over 12 months at a time, leaving out the Federal Reserve. Primary dealers are the firms expected to bid at every auction. Between May 2010 and November 2026 direct bidders went from 10% to 26% and indirect bidders, who go through a dealer or the New York Fed, from 47% to 62%.",
+      "resources": [
+        "twelve-months"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 330,
+        "transform": [
+          {
+            "filter": "datum.type == 'Notes and bonds' && isValid(datum.primary_dealers_pct) && datum.primary_dealers_pct !== ''"
+          },
+          {
+            "calculate": "isDate(datum.month) ? datum.month : toDate(datum.month + '-01T00:00:00Z')",
+            "as": "d"
+          },
+          {
+            "calculate": "utcFormat(datum.d, '%Y-%m-%d')",
+            "as": "day"
+          },
+          {
+            "joinaggregate": [
+              {
+                "op": "max",
+                "field": "day",
+                "as": "last"
+              }
+            ]
+          },
+          {
+            "fold": [
+              "primary_dealers_pct",
+              "direct_bidders_pct",
+              "indirect_bidders_pct"
+            ],
+            "as": [
+              "who",
+              "raw"
+            ]
+          },
+          {
+            "calculate": "toNumber(datum.raw)",
+            "as": "v"
+          }
+        ],
+        "layer": [
+          {
+            "transform": [
+              {
+                "filter": "datum.who == 'indirect_bidders_pct'"
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "strokeWidth": 1.8,
+              "color": "#8b929d"
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Share of amount sold, %",
+                  "tickCount": 5,
+                  "format": ".0f"
+                },
+                "scale": {
+                  "domain": [
+                    0,
+                    100
+                  ],
+                  "nice": false
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "d",
+                  "type": "temporal",
+                  "title": "12 months to",
+                  "format": "%b %Y"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "Indirect bidders, %",
+                  "format": ".1f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.who == 'direct_bidders_pct'"
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "strokeWidth": 1.8,
+              "color": "#8b929d"
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Share of amount sold, %",
+                  "tickCount": 5,
+                  "format": ".0f"
+                },
+                "scale": {
+                  "domain": [
+                    0,
+                    100
+                  ],
+                  "nice": false
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "d",
+                  "type": "temporal",
+                  "title": "12 months to",
+                  "format": "%b %Y"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "Direct bidders, %",
+                  "format": ".1f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.who == 'primary_dealers_pct'"
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "strokeWidth": 2.4,
+              "color": "#111827"
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Share of amount sold, %",
+                  "tickCount": 5,
+                  "format": ".0f"
+                },
+                "scale": {
+                  "domain": [
+                    0,
+                    100
+                  ],
+                  "nice": false
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "d",
+                  "type": "temporal",
+                  "title": "12 months to",
+                  "format": "%b %Y"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "Primary dealers, %",
+                  "format": ".1f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.who == 'primary_dealers_pct' && datum.day == '2010-05-01'"
+              },
+              {
+                "calculate": "'Primary dealers'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#111827",
+              "align": "left",
+              "dx": 5,
+              "dy": -57
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Share of amount sold, %",
+                  "tickCount": 5,
+                  "format": ".0f"
+                },
+                "scale": {
+                  "domain": [
+                    0,
+                    100
+                  ],
+                  "nice": false
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.who == 'indirect_bidders_pct' && datum.day == '2022-06-01'"
+              },
+              {
+                "calculate": "'Indirect bidders'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#6b7280",
+              "align": "center",
+              "dx": 0,
+              "dy": -36
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Share of amount sold, %",
+                  "tickCount": 5,
+                  "format": ".0f"
+                },
+                "scale": {
+                  "domain": [
+                    0,
+                    100
+                  ],
+                  "nice": false
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.who == 'direct_bidders_pct' && datum.day == '2016-06-01'"
+              },
+              {
+                "calculate": "'Direct bidders'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#6b7280",
+              "align": "center",
+              "dx": 0,
+              "dy": 18
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Share of amount sold, %",
+                  "tickCount": 5,
+                  "format": ".0f"
+                },
+                "scale": {
+                  "domain": [
+                    0,
+                    100
+                  ],
+                  "nice": false
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.who == 'primary_dealers_pct' && datum.day == datum.last"
+              },
+              {
+                "calculate": "format(datum.v,'.0f') + '%'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#111827",
+              "align": "left",
+              "dx": 5,
+              "dy": 0
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Share of amount sold, %",
+                  "tickCount": 5,
+                  "format": ".0f"
+                },
+                "scale": {
+                  "domain": [
+                    0,
+                    100
+                  ],
+                  "nice": false
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.who == 'direct_bidders_pct' && datum.day == datum.last"
+              },
+              {
+                "calculate": "format(datum.v,'.0f') + '%'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#6b7280",
+              "align": "left",
+              "dx": 5,
+              "dy": 0
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Share of amount sold, %",
+                  "tickCount": 5,
+                  "format": ".0f"
+                },
+                "scale": {
+                  "domain": [
+                    0,
+                    100
+                  ],
+                  "nice": false
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.who == 'indirect_bidders_pct' && datum.day == datum.last"
+              },
+              {
+                "calculate": "format(datum.v,'.0f') + '%'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#6b7280",
+              "align": "left",
+              "dx": 5,
+              "dy": 0
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Share of amount sold, %",
+                  "tickCount": 5,
+                  "format": ".0f"
+                },
+                "scale": {
+                  "domain": [
+                    0,
+                    100
+                  ],
+                  "nice": false
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "amounts",
+      "title": "The US Treasury sold nearly $34 trillion of debt in the 12 months to November 2026, $29 trillion of it in bills",
+      "description": "Amount sold over the 12 months to each month, including to the Federal Reserve, not adjusted for inflation. Bills last a year at most, so the same borrowing is sold again and again: this is not how much the debt grew. Notes and bonds came to $4.3 trillion, a little below the $4.6 trillion of the 12 months to November 2021.",
+      "resources": [
+        "twelve-months"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 330,
+        "transform": [
+          {
+            "filter": "datum.type == 'Bills' || datum.type == 'Notes and bonds'"
+          },
+          {
+            "calculate": "isDate(datum.month) ? datum.month : toDate(datum.month + '-01T00:00:00Z')",
+            "as": "d"
+          },
+          {
+            "calculate": "utcFormat(datum.d, '%Y-%m-%d')",
+            "as": "day"
+          },
+          {
+            "joinaggregate": [
+              {
+                "op": "max",
+                "field": "day",
+                "as": "last"
+              }
+            ]
+          },
+          {
+            "calculate": "toNumber(datum.sold_usd_bn) / 1000",
+            "as": "v"
+          }
+        ],
+        "layer": [
+          {
+            "transform": [
+              {
+                "filter": "datum.type == 'Notes and bonds'"
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "strokeWidth": 1.8,
+              "color": "#8b929d"
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Sold in 12 months, trillion US dollars",
+                  "tickCount": 5,
+                  "format": "$.0f"
+                },
+                "scale": {
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "d",
+                  "type": "temporal",
+                  "title": "12 months to",
+                  "format": "%b %Y"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "Notes and bonds, $ trillion",
+                  "format": ".2f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.type == 'Bills'"
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "strokeWidth": 2.2,
+              "color": "#111827"
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Sold in 12 months, trillion US dollars",
+                  "tickCount": 5,
+                  "format": "$.0f"
+                },
+                "scale": {
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "d",
+                  "type": "temporal",
+                  "title": "12 months to",
+                  "format": "%b %Y"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "Bills, $ trillion",
+                  "format": ".2f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.type == 'Bills' && datum.day == '2017-01-01'"
+              },
+              {
+                "calculate": "'Bills'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#111827",
+              "align": "right",
+              "dx": -6,
+              "dy": -14
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Sold in 12 months, trillion US dollars",
+                  "tickCount": 5,
+                  "format": "$.0f"
+                },
+                "scale": {
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.type == 'Notes and bonds' && datum.day == '2026-11-01'"
+              },
+              {
+                "calculate": "'Notes and bonds'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#6b7280",
+              "align": "right",
+              "dx": 16,
+              "dy": 37
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Sold in 12 months, trillion US dollars",
+                  "tickCount": 5,
+                  "format": "$.0f"
+                },
+                "scale": {
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.type == 'Bills' && datum.day == datum.last"
+              },
+              {
+                "calculate": "'$' + format(datum.v,'.1f')",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#111827",
+              "align": "left",
+              "dx": 5,
+              "dy": 0
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Sold in 12 months, trillion US dollars",
+                  "tickCount": 5,
+                  "format": "$.0f"
+                },
+                "scale": {
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.type == 'Notes and bonds' && datum.day == datum.last"
+              },
+              {
+                "calculate": "'$' + format(datum.v,'.1f')",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#6b7280",
+              "align": "left",
+              "dx": 5,
+              "dy": 0
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Sold in 12 months, trillion US dollars",
+                  "tickCount": 5,
+                  "format": "$.0f"
+                },
+                "scale": {
+                  "zero": true,
+                  "nice": true
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
