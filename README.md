@@ -3,17 +3,17 @@ On 7 October 2026 the US Treasury sold 10-year notes at a yield of 5.3%, the hig
 ## What stands out
 
 - **Dealers take far less than they did.** Primary dealers took half of notes and bonds in the 12 months to September 2012, and 11% in the 12 months to November 2026.
-- **Others buy at the auction instead.** From the 12 months to May 2010 to the 12 months to November 2026, direct bidders went from 10% to 26% and indirect bidders from 47% to 62%.
+- **Others buy at the auction instead.** From the 12 months to May 2010 to the 12 months to November 2026, direct bidders went from 10% to 26% and indirect bidders from 47% to 62%, after a peak of 69% in mid-2025.
 - **Bidders wanted those October notes.** They bid $2.77 for each dollar sold, the most for a 10-year note since January 2016, when it was the same.
 - **The Treasury sold nearly $34 trillion of debt in the 12 months to November 2026**, $29 trillion of it in bills. Bills last a year at most, so much of this replaces debt falling due.
 
 ## Data
 
 - `data/auctions.csv`: one row per auction, with amounts in dollars.
-- `data/ten-year-notes.csv`: the 10-year note only.
+- `data/ten-year-notes.csv`: the 10-year note only, including reopenings within a year or so.
 - `data/twelve-months.csv`: amounts sold and who bought, over the 12 months to each month, by type.
 
-Dates, rates and amounts go back to October 1979 (bills to December 1979). Bid-to-cover is nearly complete from 2000. Who bought, and how much went to the Federal Reserve, start on 7 April 2008. TIPS, which rise with inflation, start in 1997 and floating rate notes in 2014.
+Dates, rates and amounts go back to October 1979 (bills to December 1979). Bid-to-cover is complete from 2000. Who bought, and how much went to the Federal Reserve, start on 7 April 2008. TIPS, which rise with inflation, start in 1997 and floating rate notes in 2014.
 
 ## Caveats
 

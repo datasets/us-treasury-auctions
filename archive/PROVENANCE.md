@@ -4,6 +4,8 @@
 
 Dataset page: https://fiscaldata.treasury.gov/datasets/treasury-securities-auctions-data/ (last updated 24 December 2026, table marked "Daily").
 
+This file is a snapshot. The scheduled job updates `data/` only, so once new auctions are published `--offline` stops rather than remove them.
+
 ## Licence
 
 https://fiscaldata.treasury.gov/api-documentation/#license-and-authorization: "The U.S. Department of the Treasury, Bureau of the Fiscal Service is committed to providing open data as part of its mission to promote the financial integrity and operational efficiency of the federal government. The data is offered free, without restriction, and available to copy, adapt, redistribute, or otherwise use for non-commercial or commercial purposes." As a work of the US federal government it is in the public domain in the United States (17 USC 105).

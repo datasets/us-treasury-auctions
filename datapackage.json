@@ -1,7 +1,7 @@
 {
   "name": "us-treasury-auctions",
   "title": "US Treasury Auction Results",
-  "description": "On 7 October 2026 the US sold 10-year notes at 5.3%, the highest auction yield since November 2000. Every Treasury auction since 1979: rate, amount, demand and who bought.",
+  "description": "On 7 October 2026 the US sold 10-year notes at 5.3%, the highest at a 10-year auction since November 2000. Every Treasury auction since 1979: rate, amount, demand and who bought.",
   "keywords": [
     "US treasury auction results",
     "treasury auction history",
@@ -49,7 +49,7 @@
           ],
           "dateField": "auction_date",
           "maxKeyLoss": 0,
-          "minRows": 363
+          "minRows": 359
         },
         "twelve-months": {
           "key": [
@@ -155,7 +155,7 @@
           {
             "name": "bid_to_cover",
             "type": "number",
-            "description": "Bids divided by the amount sold, both without the Federal Reserve. Nearly complete from 2000, a handful before."
+            "description": "Bids divided by the amount sold, both without the Federal Reserve. Complete from 2000, with 35 earlier values, most of them from 1999."
           },
           {
             "name": "yield_pct",
@@ -270,7 +270,7 @@
           {
             "name": "bid_to_cover",
             "type": "number",
-            "description": "Bids divided by the amount sold, both without the Federal Reserve. Nearly complete from 2000, a handful before."
+            "description": "Bids divided by the amount sold, both without the Federal Reserve. Complete from 2000, with 35 earlier values, most of them from 1999."
           },
           {
             "name": "offered_usd",
@@ -364,7 +364,7 @@
   "views": [
     {
       "name": "ten-year",
-      "title": "On 7 October 2026 the US sold 10-year notes at 5.3%, the highest auction yield since November 2000",
+      "title": "On 7 October 2026 the US sold 10-year notes at 5.3%, the highest at a 10-year auction since November 2000",
       "description": "Highest yield accepted at each auction of 10-year notes, new issues and reopenings. It peaked at 15% in August 1981 and hit its low, 0.65%, in July 2020. The dashed line marks the 5.3% of 7 October 2026. The next two auctions came in lower: 5.0% on 10 November and just under 5.0% on 8 December.",
       "resources": [
         "ten-year-notes"
@@ -642,7 +642,7 @@
     {
       "name": "buyers",
       "title": "Big dealers took half of US Treasury notes and bonds in 2012 but only 11% in the 12 months to November 2026",
-      "description": "Who bought ordinary notes and bonds, over 12 months at a time, leaving out the Federal Reserve. Primary dealers are the firms expected to bid at every auction. Between May 2010 and November 2026 direct bidders went from 10% to 26% and indirect bidders, who go through a dealer or the New York Fed, from 47% to 62%.",
+      "description": "Who bought ordinary notes and bonds, over 12 months at a time, leaving out the Federal Reserve. Primary dealers are the firms expected to bid at every auction. Between May 2010 and November 2026 direct bidders went from 10% to 26% and indirect bidders, who go through a dealer or the New York Fed, from 47% to 62%, after a peak of 69% in 2025.",
       "resources": [
         "twelve-months"
       ],
@@ -1409,7 +1409,7 @@
                 "filter": "datum.type == 'Bills' && datum.day == datum.last"
               },
               {
-                "calculate": "'$' + format(datum.v,'.1f')",
+                "calculate": "'$' + format(datum.v,'.1f') + 'tn'",
                 "as": "lab"
               }
             ],
@@ -1458,7 +1458,7 @@
                 "filter": "datum.type == 'Notes and bonds' && datum.day == datum.last"
               },
               {
-                "calculate": "'$' + format(datum.v,'.1f')",
+                "calculate": "'$' + format(datum.v,'.1f') + 'tn'",
                 "as": "lab"
               }
             ],

@@ -93,7 +93,9 @@ assert changed <= 50, ('history rewritten', changed)
 last = {}
 for r in out:
     g = (r['type'], r['term'] if r['type'] == 'Bill' else r['original_term']); v = float(r['yield_pct'] or r['discount_rate_pct'] or r['discount_margin_pct'])
-    if old and (r['cusip'], r['auction_date']) not in old and g in last:
+    o = old.get((r['cusip'], r['auction_date'])); was = o and float(o['yield_pct'] or o['discount_rate_pct'] or o['discount_margin_pct'])
+    assert not o or abs(v - was) < .5, ('published rate changed', r['auction_date'], g, was, v)
+    if old and not o and g in last:
         gap = (day(r['auction_date']) - day(last[g][0])).days
         assert gap > 100 or r['type'] == CMB or abs(v - last[g][1]) < 1.5, ('jump', r['auction_date'], g, last[g], v)
     last[g] = (r['auction_date'], v)
@@ -107,7 +109,7 @@ def write(name, rows):
         w = csv.DictWriter(f, list(rows[0]), lineterminator='\n'); w.writeheader(); w.writerows(rows)
 
 real = [r for r in out if r['test_auction'] == 'no']
-ten = [r for r in real if r['type'] == 'Note' and r['original_term'].startswith('10-Year')]
+ten = [r for r in real if r['type'] == 'Note' and r['original_term'].startswith('10-Year') and r['term'].startswith(('9-Year', '10-Year'))]   # leaves out four sales in 2008 and 2019 of old 10-year notes with only 3 to 7 years left
 months10 = {r['auction_date'][:7] for r in ten}
 end = newest[:7]   # this month is not over, so summaries stop at the month before
 months = [f'{y}-{m:02d}' for y in range(1980, int(end[:4]) + 1) for m in range(1, 13) if f'{y}-{m:02d}' < end]
